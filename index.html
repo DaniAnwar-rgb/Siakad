@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIAKAD — Sistem Informasi Akademik</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a1a1a; font-size: 14px; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: #1a3a5c; color: #fff;
+      padding: 0.7rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar h1 { font-size: 14px; font-weight: 500; }
+    .logo-badge {
+      background: #f0a500; color: #1a3a5c;
+      font-weight: 700; font-size: 12px;
+      padding: 3px 8px; border-radius: 4px; letter-spacing: 1px;
+    }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.85); }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #f0a500; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 12px; color: #1a3a5c;
+    }
+    .logout-btn {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: #fff; font-size: 12px; padding: 4px 10px;
+      border-radius: 4px; cursor: pointer; margin-left: 8px;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.28); }
+
+    /* ── LAYOUT ── */
+    .sidebar-layout { display: flex; min-height: calc(100vh - 48px); }
+    .sidebar {
+      width: 190px; background: #fff;
+      border-right: 1px solid #e2e8f0;
+      padding: 1rem 0; flex-shrink: 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 18px; font-size: 13px; color: #64748b;
+      cursor: pointer; border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar-item:hover { background: #f8fafc; color: #1e293b; }
+    .sidebar-item.active { background: #f0f7ff; color: #1a3a5c; font-weight: 600; border-left-color: #1a3a5c; }
+    .sidebar-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .content { flex: 1; padding: 1.5rem; }
+    .section-title { font-size: 16px; font-weight: 600; color: #1e293b; margin-bottom: 1rem; }
+
+    /* ── CARDS & TABLES ── */
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+    .card-header {
+      padding: 12px 16px; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-header span { font-size: 13px; font-weight: 600; color: #1e293b; }
+    .badge { font-size: 11px; padding: 2px 9px; border-radius: 20px; background: #dbeafe; color: #1d4ed8; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 10px 16px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+      color: #64748b; background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    td { padding: 11px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f8fafc; }
+
+    .btn-detail {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: none; border: 1px solid #3b82f6;
+      color: #3b82f6; font-size: 12px; padding: 5px 12px;
+      border-radius: 5px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-detail:hover { background: #3b82f6; color: #fff; }
+
+    .status-badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+    .status-aktif { background: #dcfce7; color: #15803d; }
+    .status-cuti  { background: #fef9c3; color: #a16207; }
+    .status-lunas { background: #dcfce7; color: #15803d; }
+    .status-belum { background: #fee2e2; color: #b91c1c; }
+
+    /* ── LOGIN PAGE ── */
+    .login-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #f0f4f8;
+    }
+    .login-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 2rem 2.25rem; width: 340px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .login-logo { text-align: center; margin-bottom: 1.5rem; }
+    .login-logo .logo-big { font-size: 26px; font-weight: 700; color: #1a3a5c; letter-spacing: 2px; }
+    .login-logo p { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+    .form-group input {
+      width: 100%; padding: 9px 12px; font-size: 13px;
+      border: 1px solid #cbd5e1; border-radius: 7px; outline: none;
+      transition: border 0.15s;
+    }
+    .form-group input:focus { border-color: #3b82f6; }
+    .btn-login {
+      width: 100%; padding: 10px; background: #1a3a5c; color: #fff;
+      border: none; border-radius: 7px; font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-top: 6px; transition: background 0.15s;
+    }
+    .btn-login:hover { background: #2a5a8c; }
+    .err-msg { font-size: 12px; color: #b91c1c; margin-top: 8px; text-align: center; display: none; }
+    .demo-hint {
+      font-size: 11px; color: #94a3b8; text-align: center;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+    }
+
+    /* ── PEMBAYARAN PAGE ── */
+    .url-bar {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 9px 14px; font-family: 'Courier New', monospace; font-size: 12px;
+      color: #64748b; margin-bottom: 1rem; word-break: break-all;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .url-label { font-size: 10px; font-weight: 700; color: #3b82f6; white-space: nowrap; margin-top: 1px; }
+    .url-enc { color: #15803d; font-weight: 600; }
+
+    .student-info-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.2rem; }
+    .student-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #dbeafe; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 16px; color: #1d4ed8; flex-shrink: 0;
+    }
+    .enc-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #dbeafe; color: #1d4ed8;
+      font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-top: 4px;
+    }
+    .payment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.2rem; }
+    .metric-card { background: #f8fafc; border-radius: 8px; padding: 14px; border: 1px solid #e2e8f0; }
+    .metric-label { font-size: 11px; color: #64748b; margin-bottom: 5px; }
+    .metric-value { font-size: 20px; font-weight: 600; color: #1e293b; }
+
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: 1px solid #cbd5e1;
+      color: #64748b; font-size: 13px; padding: 6px 14px;
+      border-radius: 6px; cursor: pointer; margin-bottom: 1rem;
+    }
+    .btn-back:hover { background: #f1f5f9; color: #1e293b; }
+
+    /* ── PAGE TOGGLE ── */
+    .page { display: none; }
+    .page.active { display: block; }
+    #dashboard-shell { display: none; flex-direction: column; }
+    #dashboard-shell.active { display: flex; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     PAGE: LOGIN
+════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-big">SIAKAD</div>
+        <p>Sistem Informasi Akademik</p>
+        <p style="font-size:11px;color:#94a3b8;margin-top:2px;">Universitas Nusantara</p>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="inp-user" placeholder="NIP Dosen" value="dowal001" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="inp-pass" placeholder="Password" value="rahasia123" />
+      </div>
+      <button class="btn-login" onclick="doLogin()">Masuk</button>
+      <div class="err-msg" id="err-login">Username atau password salah.</div>
+      <div class="demo-hint">Demo: <b>dowal001</b> / <b>rahasia123</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SHELL: TOPBAR + SIDEBAR (shared)
+════════════════════════════════ -->
+<div id="dashboard-shell">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="logo-badge">SIAKAD</span>
+      <h1>Sistem Informasi Akademik &middot; Universitas Nusantara</h1>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">DW</div>
+      <span>Dr. Wahyu Santoso</span>
+      <button class="logout-btn" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- Sidebar + Content -->
+  <div class="sidebar-layout">
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showDashboard()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Bimbingan
+      </div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Jadwal
+      </div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Laporan
+      </div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Pengaturan
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- PAGE: DAFTAR MAHASISWA -->
+      <div id="page-list" class="page active">
+        <p class="section-title">Daftar Mahasiswa Bimbingan</p>
+        <div class="card">
+          <div class="card-header">
+            <span>Mahasiswa Wali &mdash; Dr. Wahyu Santoso</span>
+            <span class="badge">5 mahasiswa</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>NIM</th>
+                <th>Nama Mahasiswa</th>
+                <th>Program Studi</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="mahasiswa-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: DETAIL PEMBAYARAN -->
+      <div id="page-pembayaran" class="page">
+        <button class="btn-back" onclick="showDashboard()">
+          &#8592; Kembali ke Daftar
+        </button>
+
+        <!-- URL Bar — menampilkan parameter terenkripsi -->
+        <div class="url-bar">
+          <span class="url-label">URL</span>
+          <span id="url-display"></span>
+        </div>
+
+        <!-- Info mahasiswa -->
+        <div class="student-info-row">
+          <div class="student-avatar" id="stu-avatar"></div>
+          <div>
+            <div style="font-size:15px;font-weight:600;" id="stu-name"></div>
+            <div style="font-size:12px;color:#64748b;" id="stu-nim"></div>
+            <span class="enc-pill">
+              &#128274; ID mahasiswa terenkripsi di URL
+            </span>
+          </div>
+        </div>
+
+        <!-- Statistik pembayaran -->
+        <div class="payment-grid" id="payment-stats"></div>
+
+        <!-- Tabel riwayat -->
+        <div class="card">
+          <div class="card-header"><span>Riwayat Pembayaran SPP</span></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Semester</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th>Tgl Bayar</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="payment-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /content -->
+  </div><!-- /sidebar-layout -->
+</div><!-- /dashboard-shell -->
+
+<script>
+  // ══════════════════════════════════════════════════════
+  //  ENKRIPSI: XOR Cipher + Base64 URL-safe
+  //  Ganti dengan AES (CryptoJS) untuk produksi nyata.
+  // ══════════════════════════════════════════════════════
+  const SECRET_KEY = "SIAKAD_UNSN_2024";
+
+  function encryptParam(text) {
+    let xored = '';
+    for (let i = 0; i < text.length; i++) {
+      xored += String.fromCharCode(
+        text.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length)
+      );
+    }
+    // Base64 → URL-safe (ganti + → -, / → _, hapus =)
+    return btoa(xored)
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+  }
+
+  function decryptParam(encoded) {
+    // Kembalikan ke Base64 standar
+    const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    const decoded = atob(b64 + '=='.slice((b64.length * 3) & 3));
+    let result = '';
+    for (let i = 0; i < decoded.length; i++) {
+      result += String.fromCharCode(
+        decoded.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length)
+      );
+    }
+    return result;
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  DATA MAHASISWA & PEMBAYARAN
+  // ══════════════════════════════════════════════════════
+  const mahasiswaData = [
+    { nim: "2021001001", nama: "Ahmad Fauzi Ramadhan",  prodi: "Teknik Informatika", status: "aktif" },
+    { nim: "2021001042", nama: "Siti Nur Aisyah",       prodi: "Sistem Informasi",   status: "aktif" },
+    { nim: "2020001078", nama: "Budi Prasetyo",         prodi: "Teknik Informatika", status: "cuti"  },
+    { nim: "2022001015", nama: "Dewi Rahayu Putri",     prodi: "Ilmu Komputer",      status: "aktif" },
+    { nim: "2021001093", nama: "Rizky Firmansyah",      prodi: "Sistem Informasi",   status: "aktif" },
+  ];
+
+  const pembayaranData = {
+    "2021001001": {
+      stats: { total: "Rp 14.000.000", lunas: 4, belum: 0 },
+      riwayat: [
+        { smt: "Gasal 2024/2025",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "15 Agu 2024", status: "lunas" },
+        { smt: "Genap 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "02 Feb 2024", status: "lunas" },
+        { smt: "Gasal 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "10 Agu 2023", status: "lunas" },
+        { smt: "Genap 2022/2023",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "05 Feb 2023", status: "lunas" },
+      ]
+    },
+    "2021001042": {
+      stats: { total: "Rp 10.500.000", lunas: 3, belum: 1 },
+      riwayat: [
+        { smt: "Gasal 2024/2025",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "-",           status: "belum" },
+        { smt: "Genap 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "01 Feb 2024", status: "lunas" },
+        { smt: "Gasal 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "08 Agu 2023", status: "lunas" },
+        { smt: "Genap 2022/2023",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "03 Feb 2023", status: "lunas" },
+      ]
+    },
+    "2020001078": {
+      stats: { total: "Rp 7.000.000", lunas: 2, belum: 0 },
+      riwayat: [
+        { smt: "Gasal 2024/2025",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "20 Agu 2024", status: "lunas" },
+        { smt: "Genap 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "10 Feb 2024", status: "lunas" },
+      ]
+    },
+    "2022001015": {
+      stats: { total: "Rp 3.500.000", lunas: 1, belum: 1 },
+      riwayat: [
+        { smt: "Gasal 2024/2025",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "-",           status: "belum" },
+        { smt: "Genap 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "14 Feb 2024", status: "lunas" },
+      ]
+    },
+    "2021001093": {
+      stats: { total: "Rp 10.500.000", lunas: 3, belum: 0 },
+      riwayat: [
+        { smt: "Gasal 2024/2025",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "12 Agu 2024", status: "lunas" },
+        { smt: "Genap 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "06 Feb 2024", status: "lunas" },
+        { smt: "Gasal 2023/2024",  jenis: "SPP", jumlah: "Rp 3.500.000", tgl: "09 Agu 2023", status: "lunas" },
+      ]
+    }
+  };
+
+  // ══════════════════════════════════════════════════════
+  //  HELPER
+  // ══════════════════════════════════════════════════════
+  function initials(nama) {
+    return nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  LOGIN / LOGOUT
+  // ══════════════════════════════════════════════════════
+  function doLogin() {
+    const u = document.getElementById('inp-user').value.trim();
+    const p = document.getElementById('inp-pass').value.trim();
+    if (u === 'dowal001' && p === 'rahasia123') {
+      document.getElementById('page-login').classList.remove('active');
+      document.getElementById('dashboard-shell').classList.add('active');
+      renderMahasiswaTable();
+      showPage('page-list');
+    } else {
+      document.getElementById('err-login').style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('dashboard-shell').classList.remove('active');
+    document.getElementById('page-login').classList.add('active');
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  RENDER TABEL MAHASISWA
+  // ══════════════════════════════════════════════════════
+  function renderMahasiswaTable() {
+    const tbody = document.getElementById('mahasiswa-tbody');
+    tbody.innerHTML = mahasiswaData.map(m => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px;">${m.nim}</td>
+        <td style="font-weight:500;">${m.nama}</td>
+        <td>${m.prodi}</td>
+        <td><span class="status-badge status-${m.status}">${m.status === 'aktif' ? 'Aktif' : 'Cuti'}</span></td>
+        <td>
+          <button class="btn-detail" onclick="goToPembayaran('${m.nim}')">
+            &#128179; Cek Pembayaran
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  NAVIGASI KE HALAMAN PEMBAYARAN (dengan enkripsi NIM)
+  // ══════════════════════════════════════════════════════
+  function goToPembayaran(nim) {
+    // 1. Enkripsi NIM
+    const encNim = encryptParam(nim);
+
+    // 2. Ubah URL browser tanpa reload (simulasi URL nyata)
+    const newUrl = `/pembayaran?mahasiswa=${encNim}`;
+    history.pushState({ nim: nim }, '', newUrl);
+
+    // 3. Tampilkan URL bar dengan parameter terenkripsi
+    document.getElementById('url-display').innerHTML =
+      `<span style="color:#94a3b8">https://siakad.unsn.ac.id</span>`
+      + `/pembayaran?mahasiswa=<span class="url-enc">${encNim}</span>`;
+
+    // 4. Ambil data menggunakan NIM asli (setelah decrypt di sisi server/client)
+    const nimDecrypted = decryptParam(encNim); // → "2021001001"
+    const mhs = mahasiswaData.find(m => m.nim === nimDecrypted);
+    const pay = pembayaranData[nimDecrypted];
+
+    // 5. Render info mahasiswa
+    document.getElementById('stu-avatar').textContent = initials(mhs.nama);
+    document.getElementById('stu-name').textContent = mhs.nama;
+    document.getElementById('stu-nim').textContent = `NIM: ${mhs.nim} · ${mhs.prodi}`;
+
+    // 6. Render statistik
+    document.getElementById('payment-stats').innerHTML = `
+      <div class="metric-card">
+        <div class="metric-label">Total Pembayaran</div>
+        <div class="metric-value" style="font-size:16px;">${pay.stats.total}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Semester Lunas</div>
+        <div class="metric-value" style="color:#15803d;">${pay.stats.lunas}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Belum Bayar</div>
+        <div class="metric-value" style="color:${pay.stats.belum > 0 ? '#b91c1c' : '#15803d'};">${pay.stats.belum}</div>
+      </div>
+    `;
+
+    // 7. Render tabel riwayat pembayaran
+    document.getElementById('payment-tbody').innerHTML = pay.riwayat.map(r => `
+      <tr>
+        <td>${r.smt}</td>
+        <td>${r.jenis}</td>
+        <td style="font-weight:500;">${r.jumlah}</td>
+        <td style="font-family:monospace;font-size:12px;">${r.tgl}</td>
+        <td><span class="status-badge status-${r.status}">${r.status === 'lunas' ? 'Lunas' : 'Belum Bayar'}</span></td>
+      </tr>
+    `).join('');
+
+    showPage('page-pembayaran');
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  KEMBALI KE DAFTAR
+  // ══════════════════════════════════════════════════════
+  function showDashboard() {
+    history.pushState({}, '', '/dashboard');
+    showPage('page-list');
+  }
+
+  // Handle tombol Back browser
+  window.addEventListener('popstate', function(e) {
+    if (e.state && e.state.nim) {
+      goToPembayaran(e.state.nim);
+    } else {
+      showPage('page-list');
+    }
+  });
+
+  // Enter key pada form login
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+</script>
+</body>
+</html>
